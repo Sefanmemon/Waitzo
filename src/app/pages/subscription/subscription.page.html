@@ -1,0 +1,91 @@
+<app-workspace-shell
+  contentId="subscription-main"
+  workspaceLabel="WAITZO CLINIC"
+  branchTitle="Main branch"
+  [navItems]="navItems"
+  [activeNavId]="activeNavId"
+  userInitials="AR"
+  userName="Alex R."
+  userRole="Business"
+  (navSelected)="selectNav($event)"
+>
+  <main class="ws-container lq-container">
+    <header class="lq-header-row">
+      <div>
+        <h1 class="ws-page-header__title">Subscription</h1>
+        <p class="ws-page-header__subtitle">Manage your Waitzo plan</p>
+      </div>
+
+      <ion-button type="button" class="lq-new-btn" (click)="upgradePlan()"> Upgrade plan </ion-button>
+    </header>
+
+    @if (statusFeedback) {
+    <div class="ws-save-banner" role="status">{{ statusFeedback }}</div>
+    }
+
+    <section class="sb-top-grid" aria-label="Current plan and usage">
+      <article class="ws-card sb-plan-card">
+        <h2 class="ws-card__title">Professional plan</h2>
+        <span class="qc-badge qc-badge--open sb-active-badge">Active</span>
+        <strong class="sb-plan-price">&#8377;699 / month</strong>
+        <p class="sb-plan-renewal">Next renewal: 15 January 2027</p>
+        <button type="button" class="lq-secondary-btn sb-manage-btn" (click)="manageSubscription()">
+          Manage subscription
+        </button>
+      </article>
+
+      <article class="ws-card sb-usage-card">
+        <h2 class="ws-card__title">Usage this billing period</h2>
+
+        <div class="sb-usage-list">
+          @for (metric of usageMetrics; track metric.label) {
+          <div class="sb-usage-item">
+            <div class="sb-usage-meta">
+              <span class="sb-usage-label">{{ metric.label }}</span>
+              <span class="sb-usage-count">{{ metric.usageText }}</span>
+            </div>
+            <div
+              class="sb-progress-track"
+              role="progressbar"
+              [attr.aria-label]="metric.label"
+              aria-valuemin="0"
+              [attr.aria-valuemax]="metric.max"
+              [attr.aria-valuenow]="metric.current"
+            >
+              <div class="sb-progress-fill" [style.width.%]="metric.percent"></div>
+            </div>
+          </div>
+          }
+        </div>
+      </article>
+    </section>
+
+    <section class="lq-table-card" aria-label="Payment history">
+      <div class="qc-table-title">Payment history</div>
+
+      <div class="lq-table-head sb-table-cols" aria-hidden="true">
+        <span>Invoice</span>
+        <span>Date</span>
+        <span>Amount</span>
+        <span>Status</span>
+        <span>Action</span>
+      </div>
+
+      <div class="lq-table-body" role="list">
+        @for (row of invoices; track row.invoice) {
+        <div class="lq-table-row sb-table-cols" role="listitem">
+          <span class="lq-cell lq-cell--customer" data-label="Invoice">{{ row.invoice }}</span>
+          <span class="lq-cell" data-label="Date">{{ row.date }}</span>
+          <span class="lq-cell" data-label="Amount">{{ row.amount }}</span>
+          <span class="lq-cell lq-cell--status" data-label="Status">
+            <span class="qc-badge qc-badge--open">{{ row.status }}</span>
+          </span>
+          <span class="lq-cell" data-label="Action">
+            <button type="button" class="sb-action-link" (click)="downloadInvoice(row.invoice)">Download</button>
+          </span>
+        </div>
+        }
+      </div>
+    </section>
+  </main>
+</app-workspace-shell>

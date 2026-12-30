@@ -1,0 +1,60 @@
+// Waitzo Theme & Design Tokens
+// https://ionicframework.com/docs/theming/
+
+:root {
+  /* Core brand palette */
+  --waitzo-navy: #0f243c;
+  --waitzo-navy-elevated: #162f4d;
+  --waitzo-blue: #1662e1;
+  --waitzo-blue-hover: #1254c4;
+  --waitzo-blue-active: #0e45a3;
+  --waitzo-blue-tint: rgba(22, 98, 225, 0.12);
+
+  /* Surfaces & borders */
+  --waitzo-bg: #f5f7fb;
+  --waitzo-surface: #ffffff;
+  --waitzo-surface-subtle: #f8fafc;
+  --waitzo-border: #dce3ee;
+  --waitzo-border-strong: #c8d2e2;
+
+  /* Text hierarchy */
+  --waitzo-text: #0f1f33;
+  --waitzo-text-secondary: #4e5f75;
+  --waitzo-text-muted: #69798e;
+  --waitzo-on-navy: #ffffff;
+  --waitzo-on-navy-muted: #b3c2d4;
+
+  /* Semantic */
+  --waitzo-danger: #d92d20;
+  --waitzo-danger-bg: #fef3f2;
+  --waitzo-success: #0f7b4c;
+  --waitzo-success-bg: #ecfdf3;
+
+  /* Radii & Shadows */
+  --waitzo-radius-card: 16px;
+  --waitzo-radius-control: 8px;
+  --waitzo-shadow-card: 0 20px 44px rgba(15, 36, 60, 0.08), 0 2px 8px rgba(15, 36, 60, 0.04);
+
+  /* Ionic Color Palette Overrides */
+  --ion-color-primary: #1662e1;
+  --ion-color-primary-rgb: 22, 98, 225;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: #1254c4;
+  --ion-color-primary-tint: #2d72e4;
+
+  --ion-color-secondary: #0f243c;
+  --ion-color-secondary-rgb: 15, 36, 60;
+  --ion-color-secondary-contrast: #ffffff;
+  --ion-color-secondary-contrast-rgb: 255, 255, 255;
+  --ion-color-secondary-shade: #0d2035;
+  --ion-color-secondary-tint: #273a50;
+
+  --ion-background-color: #f5f7fb;
+  --ion-background-color-rgb: 245, 247, 251;
+  --ion-text-color: #0f1f33;
+  --ion-text-color-rgb: 15, 31, 51;
+
+  --ion-font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
+    sans-serif;
+}

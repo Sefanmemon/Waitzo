@@ -1,0 +1,174 @@
+<app-workspace-shell
+  contentId="notifications-main"
+  workspaceLabel="WAITZO CLINIC"
+  branchTitle="Main branch"
+  [navItems]="navItems"
+  [activeNavId]="activeNavId"
+  userInitials="AR"
+  userName="Alex R."
+  userRole="Business"
+  (navSelected)="selectNav($event)"
+>
+  <main class="ws-container lq-container">
+    <header class="lq-header-row">
+      <div>
+        <h1 class="ws-page-header__title">Notifications</h1>
+        <p class="ws-page-header__subtitle">WhatsApp integration <span aria-hidden="true">&bull;</span> Connected</p>
+      </div>
+
+      <ion-button type="button" class="lq-new-btn" (click)="openModal()">
+        <ion-icon slot="start" name="add-outline" aria-hidden="true" />
+        Template
+      </ion-button>
+    </header>
+
+    <div class="nf-grid">
+      <section class="ws-card nf-list-card" aria-label="Message templates">
+        <header>
+          <h2 class="ws-card__title">Message templates</h2>
+          <p class="ws-card__subtitle">Approved utility templates only.</p>
+        </header>
+
+        <div class="nf-template-list" role="list">
+          @for (tpl of templates; track tpl.id) {
+          <button
+            type="button"
+            class="nf-template-row"
+            [class.nf-template-row--selected]="selectedId === tpl.id"
+            role="listitem"
+            (click)="selectTemplate(tpl)"
+          >
+            <span class="nf-template-row__title">{{ tpl.title }}</span>
+            <span
+              class="qc-badge"
+              [class.qc-badge--open]="tpl.status === 'Approved'"
+              [class.qc-badge--paused]="tpl.status === 'Pending'"
+            >
+              {{ tpl.status }}
+            </span>
+          </button>
+          }
+        </div>
+
+        @if (showLogs) {
+        <ul class="cu-history-items nf-logs">
+          @for (entry of deliveryLogs; track entry) {
+          <li>{{ entry }}</li>
+          }
+        </ul>
+        }
+
+        <button type="button" class="lq-secondary-btn br-add-holiday-btn" (click)="toggleLogs()">
+          {{ showLogs ? 'Hide delivery logs' : 'View delivery logs' }}
+        </button>
+      </section>
+
+      <section class="ws-card nf-preview-card" aria-label="Message preview">
+        <header>
+          <h2 class="ws-card__title">Message preview</h2>
+          <p class="ws-card__subtitle">
+            {{ selectedTemplate.title }} <span aria-hidden="true">&bull;</span>
+            {{ selectedTemplate.language }}
+          </p>
+        </header>
+
+        <div class="nf-bubble-stage">
+          <div class="nf-bubble-card">
+            <p class="nf-bubble-card__text">{{ selectedTemplate.preview }}</p>
+            <span class="nf-bubble-card__time">{{ selectedTemplate.timestamp }}</span>
+          </div>
+        </div>
+
+        <form class="nf-form" [formGroup]="previewForm" (ngSubmit)="saveChanges()" novalidate>
+          <ion-checkbox class="nt-checkbox" labelPlacement="end" formControlName="enabled">
+            Enable for opted-in customers
+          </ion-checkbox>
+
+          <div class="waitzo-field">
+            <label class="waitzo-field__label" for="nf-trigger">Trigger</label>
+            <div class="waitzo-input-box">
+              <ion-input
+                id="nf-trigger"
+                class="waitzo-input"
+                type="text"
+                formControlName="trigger"
+                aria-label="Trigger"
+              />
+            </div>
+          </div>
+
+          @if (saveFeedback) {
+          <div class="ws-save-banner" role="status">{{ saveFeedback }}</div>
+          }
+
+          <div>
+            <ion-button type="submit" class="ws-save-btn nf-save-btn">Save changes</ion-button>
+          </div>
+        </form>
+      </section>
+    </div>
+  </main>
+</app-workspace-shell>
+
+<ion-modal [isOpen]="isModalOpen" (didDismiss)="closeModal()">
+  <ng-template>
+    <ion-header>
+      <ion-toolbar>
+        <ion-title>New message template</ion-title>
+        <ion-buttons slot="end">
+          <ion-button (click)="closeModal()" aria-label="Close dialog">
+            <ion-icon slot="icon-only" name="close-outline" />
+          </ion-button>
+        </ion-buttons>
+      </ion-toolbar>
+    </ion-header>
+    <ion-content class="ion-padding">
+      <form class="waitzo-auth-form" [formGroup]="createForm" (ngSubmit)="createTemplate()" novalidate>
+        <div class="waitzo-field">
+          <label class="waitzo-field__label" for="nf-tpl-title">Template name</label>
+          <div class="waitzo-input-box" [class.waitzo-input-box--invalid]="isTitleInvalid()">
+            <ion-input
+              id="nf-tpl-title"
+              class="waitzo-input"
+              type="text"
+              placeholder="Feedback request"
+              formControlName="title"
+              aria-label="Template name"
+            />
+          </div>
+          @if (titleError()) {
+          <span class="waitzo-field__error" role="alert">{{ titleError() }}</span>
+          }
+        </div>
+
+        <div class="waitzo-field">
+          <label class="waitzo-field__label" for="nf-tpl-trigger">Trigger</label>
+          <div class="waitzo-input-box">
+            <ion-input
+              id="nf-tpl-trigger"
+              class="waitzo-input"
+              type="text"
+              formControlName="trigger"
+              aria-label="Trigger"
+            />
+          </div>
+        </div>
+
+        <div class="waitzo-field">
+          <label class="waitzo-field__label" for="nf-tpl-body">Message body</label>
+          <div class="waitzo-input-box">
+            <ion-input
+              id="nf-tpl-body"
+              class="waitzo-input"
+              type="text"
+              formControlName="preview"
+              aria-label="Message body"
+            />
+          </div>
+        </div>
+
+        <ion-button expand="block" type="submit" class="waitzo-primary-btn"> Submit template </ion-button>
+      </form>
+    </ion-content>
+  </ng-template>
+</ion-modal>

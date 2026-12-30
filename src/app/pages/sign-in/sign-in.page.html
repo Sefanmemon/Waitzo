@@ -1,0 +1,123 @@
+<app-auth-shell heading="Welcome back" subheading="Sign in to your Waitzo account">
+  <form class="waitzo-auth-form" [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+    <div class="waitzo-field">
+      <label class="waitzo-field__label" for="signin-email">Work email</label>
+      <div class="waitzo-input-box" [class.waitzo-input-box--invalid]="isInvalid('email')">
+        <ion-input
+          id="signin-email"
+          class="waitzo-input"
+          type="email"
+          inputmode="email"
+          autocomplete="email"
+          placeholder="alex@company.com"
+          formControlName="email"
+          aria-label="Work email"
+          (keydown.enter)="onSubmit()"
+        />
+      </div>
+      @if (errorFor('email')) {
+      <span class="waitzo-field__error" role="alert">{{ errorFor('email') }}</span>
+      }
+    </div>
+
+    <div class="waitzo-field">
+      <label class="waitzo-field__label" for="signin-password">Password</label>
+      <div class="waitzo-input-box" [class.waitzo-input-box--invalid]="isInvalid('password')">
+        <ion-input
+          id="signin-password"
+          class="waitzo-input"
+          [type]="showPassword ? 'text' : 'password'"
+          autocomplete="current-password"
+          placeholder="Enter your password"
+          formControlName="password"
+          aria-label="Password"
+          (keydown.enter)="onSubmit()"
+        />
+        <button
+          type="button"
+          class="waitzo-input-toggle"
+          (click)="togglePasswordVisibility()"
+          [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'"
+        >
+          <ion-icon [name]="showPassword ? 'eye-off-outline' : 'eye-outline'" />
+        </button>
+      </div>
+      @if (errorFor('password')) {
+      <span class="waitzo-field__error" role="alert">{{ errorFor('password') }}</span>
+      }
+    </div>
+
+    <div class="signin-remember-row">
+      <ion-checkbox class="signin-checkbox" labelPlacement="end" formControlName="rememberDevice">
+        Remember this device
+      </ion-checkbox>
+    </div>
+
+    @if (authError()) {
+    <div class="waitzo-auth-error" role="alert">{{ authError() }}</div>
+    }
+
+    <ion-button expand="block" type="submit" class="waitzo-primary-btn" [disabled]="isLoading()">
+      @if (isLoading()) {
+      <ion-spinner class="waitzo-btn-spinner" name="crescent" aria-hidden="true" />
+      <span>Signing in...</span>
+      } @else { Sign in }
+    </ion-button>
+
+    <div class="waitzo-inline-links">
+      <button type="button" class="waitzo-link" (click)="openForgotPassword()">Forgot password?</button>
+
+      <span class="waitzo-muted-prompt">
+        New to Waitzo?
+        <a class="waitzo-link" routerLink="/create-account">Create account</a>
+      </span>
+    </div>
+  </form>
+</app-auth-shell>
+
+<ion-modal [isOpen]="isForgotOpen" (didDismiss)="closeForgotPassword()">
+  <ng-template>
+    <ion-header>
+      <ion-toolbar>
+        <ion-title>Reset password</ion-title>
+        <ion-buttons slot="end">
+          <ion-button (click)="closeForgotPassword()" aria-label="Close dialog">
+            <ion-icon slot="icon-only" name="close-outline" />
+          </ion-button>
+        </ion-buttons>
+      </ion-toolbar>
+    </ion-header>
+    <ion-content class="ion-padding">
+      <form class="waitzo-auth-form" [formGroup]="resetForm" (ngSubmit)="submitReset()" novalidate>
+        <p class="reset-modal__desc">Enter your work email address to receive password reset instructions.</p>
+
+        <div class="waitzo-field">
+          <label class="waitzo-field__label" for="reset-email">Work email</label>
+          <div class="waitzo-input-box" [class.waitzo-input-box--invalid]="isResetInvalid()">
+            <ion-input
+              id="reset-email"
+              class="waitzo-input"
+              type="email"
+              inputmode="email"
+              placeholder="alex@company.com"
+              formControlName="email"
+              aria-label="Work email for password reset"
+            />
+          </div>
+          @if (resetError()) {
+          <span class="waitzo-field__error" role="alert">{{ resetError() }}</span>
+          }
+        </div>
+
+        @if (resetSubmitted) {
+        <p class="reset-modal__confirmation" role="status">
+          A password reset request has been prepared for
+          <strong>{{ resetForm.controls.email.value }}</strong>.
+        </p>
+        }
+
+        <ion-button expand="block" type="submit" class="waitzo-primary-btn"> Send reset link </ion-button>
+      </form>
+    </ion-content>
+  </ng-template>
+</ion-modal>

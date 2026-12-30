@@ -1,0 +1,144 @@
+<app-workspace-shell
+  contentId="new-token-main"
+  workspaceLabel="WAITZO CLINIC"
+  branchTitle="Main branch"
+  [navItems]="navItems"
+  [activeNavId]="activeNavId"
+  userInitials="AR"
+  userName="Alex R."
+  userRole="Reception"
+  (navSelected)="selectNav($event)"
+>
+  <main class="ws-container lq-container">
+    <header class="ws-page-header">
+      <h1 class="ws-page-header__title">New walk-in token</h1>
+      <p class="ws-page-header__subtitle">Create a token on behalf of the customer</p>
+    </header>
+
+    <div class="nt-grid">
+      <section class="ws-card nt-form-card" aria-label="Customer details">
+        <header class="ws-form-card__header">
+          <h2 class="ws-card__title">Customer details</h2>
+          <p class="ws-card__subtitle">Required fields are configured by the business.</p>
+        </header>
+
+        <form class="ws-form" [formGroup]="form" (ngSubmit)="generateToken()" novalidate>
+          <div class="waitzo-field">
+            <label class="waitzo-field__label" for="nt-service">Service</label>
+            <select id="nt-service" class="lq-modal-select" formControlName="service">
+              <option value="General consultation">General consultation</option>
+              <option value="Dental consultation">Dental consultation</option>
+              <option value="Health checkup">Health checkup</option>
+            </select>
+          </div>
+
+          <div class="ws-form-row">
+            <div class="waitzo-field">
+              <label class="waitzo-field__label" for="nt-name">Name (optional)</label>
+              <div class="waitzo-input-box">
+                <ion-input
+                  id="nt-name"
+                  class="waitzo-input"
+                  type="text"
+                  placeholder="Walk-in customer"
+                  formControlName="customerName"
+                  aria-label="Name"
+                />
+              </div>
+            </div>
+
+            <div class="waitzo-field">
+              <label class="waitzo-field__label" for="nt-mobile">Mobile (optional)</label>
+              <div class="waitzo-input-box">
+                <ion-input
+                  id="nt-mobile"
+                  class="waitzo-input"
+                  type="tel"
+                  inputmode="tel"
+                  placeholder="+91 98XXX XXXXX"
+                  formControlName="mobile"
+                  aria-label="Mobile"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div class="waitzo-field">
+            <label class="waitzo-field__label" for="nt-priority">Queue priority</label>
+            <select id="nt-priority" class="lq-modal-select" formControlName="priority">
+              <option value="Normal">Normal</option>
+              <option value="Priority">Priority</option>
+              <option value="Urgent">Urgent</option>
+            </select>
+          </div>
+
+          <div class="nt-checks">
+            <ion-checkbox class="nt-checkbox" labelPlacement="end" formControlName="sendWhatsapp">
+              Send WhatsApp tracking link
+            </ion-checkbox>
+            <ion-checkbox class="nt-checkbox" labelPlacement="end" formControlName="printAfter">
+              Print token after generation
+            </ion-checkbox>
+          </div>
+
+          @if (createdToken) {
+          <div class="ws-save-banner" role="status">
+            Token <strong>{{ createdToken }}</strong> created for {{ selectedService }}.
+            <a class="nt-inline-link" routerLink="/live-queue">Back to live queue</a>
+          </div>
+          }
+
+          <div class="nt-actions">
+            <ion-button type="submit" class="ws-save-btn">Generate token</ion-button>
+            <button type="button" class="lq-secondary-btn nt-cancel-btn" (click)="cancel()">Cancel</button>
+          </div>
+        </form>
+      </section>
+
+      <aside class="nt-side-stack">
+        <section class="ws-card" aria-label="Queue preview">
+          <header class="nt-card-head">
+            <h2 class="ws-card__title">Queue preview</h2>
+            <p class="ws-card__subtitle">{{ selectedService }}</p>
+          </header>
+
+          <div class="nt-preview-stats">
+            <div class="nt-stat-box">
+              <strong class="nt-stat-box__val">{{ previewMeta.waiting }}</strong>
+              <span class="nt-stat-box__label">Waiting</span>
+            </div>
+            <div class="nt-stat-box">
+              <strong class="nt-stat-box__val">{{ previewMeta.wait }}</strong>
+              <span class="nt-stat-box__label">Estimated wait</span>
+            </div>
+          </div>
+
+          <div class="nt-next-number">Next number: {{ previewMeta.nextNumber }}</div>
+        </section>
+
+        <section class="ws-card" aria-label="Selected token history">
+          <h2 class="ws-card__title">Selected token history</h2>
+
+          <dl class="nt-history-list">
+            <div class="nt-history-row">
+              <dt>Source</dt>
+              <dd>Walk-in</dd>
+            </div>
+            <div class="nt-history-row">
+              <dt>Created by</dt>
+              <dd>Reception</dd>
+            </div>
+            <div class="nt-history-row">
+              <dt>Priority</dt>
+              <dd>{{ form.controls.priority.value }}</dd>
+            </div>
+            <div class="nt-history-row">
+              <dt>Status</dt>
+              <dd>{{ tokenStatus }}</dd>
+            </div>
+          </dl>
+        </section>
+      </aside>
+    </div>
+  </main>
+</app-workspace-shell>

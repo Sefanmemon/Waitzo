@@ -1,0 +1,134 @@
+<app-workspace-shell
+  contentId="customers-main"
+  workspaceLabel="WAITZO CLINIC"
+  branchTitle="Main branch"
+  [navItems]="navItems"
+  [activeNavId]="activeNavId"
+  userInitials="AR"
+  userName="Alex R."
+  userRole="Business"
+  (navSelected)="selectNav($event)"
+>
+  <main class="ws-container lq-container">
+    <header class="lq-header-row">
+      <div>
+        <h1 class="ws-page-header__title">Customers</h1>
+        <p class="ws-page-header__subtitle">Search visit history and feedback</p>
+      </div>
+
+      <ion-button type="button" class="lq-new-btn" (click)="exportAllowedData()"> Export allowed data </ion-button>
+    </header>
+
+    @if (exportMessage) {
+    <div class="ws-save-banner" role="status">{{ exportMessage }}</div>
+    }
+
+    <section class="lq-toolbar-row" aria-label="Customer filters">
+      <div class="lq-filters cu-filters">
+        <select class="lq-filter-select" [(ngModel)]="selectedService" aria-label="Filter by service">
+          <option value="All services">All services</option>
+          <option value="General">General</option>
+          <option value="Dental">Dental</option>
+          <option value="Checkup">Checkup</option>
+        </select>
+
+        <select class="lq-filter-select" [(ngModel)]="selectedRange" aria-label="Filter by date range">
+          <option value="Last 30 days">Last 30 days</option>
+          <option value="Last 7 days">Last 7 days</option>
+          <option value="All time">All time</option>
+        </select>
+      </div>
+
+      <div class="lq-search-box">
+        <input
+          type="search"
+          class="lq-search-input"
+          [(ngModel)]="searchQuery"
+          placeholder="Search token or name"
+          aria-label="Search token or name"
+        />
+      </div>
+    </section>
+
+    <section class="lq-main-grid">
+      <article class="lq-table-card" aria-label="Customer records">
+        <div class="lq-table-head cu-table-cols" aria-hidden="true">
+          <span>Customer</span>
+          <span>Last visit</span>
+          <span>Visits</span>
+          <span>Consent</span>
+        </div>
+
+        <div class="lq-table-body" role="list">
+          @for (item of filteredCustomers; track item.id) {
+          <button
+            type="button"
+            class="lq-table-row cu-table-cols cu-row-btn"
+            [class.cu-row-btn--selected]="selectedId === item.id"
+            role="listitem"
+            (click)="selectCustomer(item.id)"
+          >
+            <span class="lq-cell lq-cell--customer" data-label="Customer">{{ item.name }}</span>
+            <span class="lq-cell" data-label="Last visit">{{ item.lastVisit }}</span>
+            <span class="lq-cell" data-label="Visits">{{ item.visits }}</span>
+            <span class="lq-cell lq-cell--status" data-label="Consent">
+              <span
+                class="qc-badge"
+                [class.qc-badge--open]="item.consent === 'Opted in'"
+                [class.br-badge--closed]="item.consent !== 'Opted in'"
+              >
+                {{ item.consent }}
+              </span>
+            </span>
+          </button>
+          } @empty {
+          <div class="lq-empty-row">No matching customer records.</div>
+          }
+        </div>
+      </article>
+
+      <aside class="ws-card ap-details-card" aria-label="Customer summary">
+        <h2 class="ws-card__title">Customer summary</h2>
+
+        <div class="cu-profile">
+          <span class="cu-avatar" aria-hidden="true">{{ selectedCustomer.initials }}</span>
+          <div>
+            <div class="cu-profile__name">{{ selectedCustomer.name }}</div>
+            <div class="cu-profile__phone">{{ selectedCustomer.phone }}</div>
+          </div>
+        </div>
+
+        <dl class="nt-history-list">
+          <div class="nt-history-row">
+            <dt>Visits</dt>
+            <dd>{{ selectedCustomer.visits }}</dd>
+          </div>
+          <div class="nt-history-row">
+            <dt>Last token</dt>
+            <dd>{{ selectedCustomer.lastToken }}</dd>
+          </div>
+          <div class="nt-history-row">
+            <dt>WhatsApp</dt>
+            <dd>{{ selectedCustomer.consent }}</dd>
+          </div>
+          <div class="nt-history-row">
+            <dt>Last rating</dt>
+            <dd>{{ selectedCustomer.rating }}</dd>
+          </div>
+        </dl>
+
+        @if (showHistory) {
+        <ul class="cu-history-items">
+          @for (entry of selectedCustomer.history; track entry) {
+          <li>{{ entry }}</li>
+          }
+        </ul>
+        }
+
+        <button type="button" class="lq-secondary-btn ap-reschedule-btn" (click)="toggleHistory()">
+          {{ showHistory ? 'Hide visit history' : 'View visit history' }}
+        </button>
+      </aside>
+    </section>
+  </main>
+</app-workspace-shell>

@@ -1,0 +1,109 @@
+<app-workspace-shell
+  contentId="staff-roles-main"
+  workspaceLabel="WAITZO CLINIC"
+  branchTitle="Main branch"
+  [navItems]="navItems"
+  [activeNavId]="activeNavId"
+  userInitials="AR"
+  userName="Alex R."
+  userRole="Business"
+  (navSelected)="selectNav($event)"
+>
+  <main class="ws-container lq-container">
+    <header class="lq-header-row">
+      <div>
+        <h1 class="ws-page-header__title">Staff &amp; roles</h1>
+        <p class="ws-page-header__subtitle">{{ totalMembers }} team members</p>
+      </div>
+
+      <ion-button type="button" class="lq-new-btn" (click)="focusInvite()">
+        <ion-icon slot="start" name="add-outline" aria-hidden="true" />
+        Invite staff
+      </ion-button>
+    </header>
+
+    <section class="lq-table-card" aria-label="Team members">
+      <div class="qc-table-title">Team members</div>
+
+      <div class="lq-table-head sr-team-cols" aria-hidden="true">
+        <span>Name</span>
+        <span>Role</span>
+        <span>Branch access</span>
+        <span>Last active</span>
+        <span>Status</span>
+      </div>
+
+      <div class="lq-table-body" role="list">
+        @for (member of members; track member.id) {
+        <div class="lq-table-row sr-team-cols" role="listitem">
+          <span class="lq-cell lq-cell--customer" data-label="Name">{{ member.name }}</span>
+          <span class="lq-cell" data-label="Role">{{ member.role }}</span>
+          <span class="lq-cell" data-label="Branch access">{{ member.branchAccess }}</span>
+          <span class="lq-cell" data-label="Last active">{{ member.lastActive }}</span>
+          <span class="lq-cell lq-cell--status" data-label="Status">
+            <span
+              class="qc-badge"
+              [class.qc-badge--open]="member.status === 'Active'"
+              [class.qc-badge--paused]="member.status === 'Invited'"
+            >
+              {{ member.status }}
+            </span>
+          </span>
+        </div>
+        }
+      </div>
+    </section>
+
+    <section class="ws-card sr-invite-card" aria-label="Invite a team member">
+      <h2 class="ws-card__title">Invite a team member</h2>
+
+      <form class="sr-invite-form" [formGroup]="inviteForm" (ngSubmit)="sendInvitation()" novalidate>
+        <div class="sr-invite-row">
+          <div class="waitzo-field">
+            <label class="waitzo-field__label" for="sr-email">Work email</label>
+            <div class="waitzo-input-box" [class.waitzo-input-box--invalid]="isEmailInvalid()">
+              <ion-input
+                #emailInput
+                id="sr-email"
+                class="waitzo-input"
+                type="email"
+                inputmode="email"
+                placeholder="staff@waitzo.example"
+                formControlName="email"
+                aria-label="Work email"
+              />
+            </div>
+          </div>
+
+          <div class="waitzo-field">
+            <label class="waitzo-field__label" for="sr-role">Role</label>
+            <select id="sr-role" class="lq-modal-select" formControlName="role">
+              <option value="Receptionist">Receptionist</option>
+              <option value="Manager">Manager</option>
+              <option value="Counter staff">Counter staff</option>
+              <option value="Owner">Owner</option>
+            </select>
+          </div>
+
+          <div class="waitzo-field">
+            <label class="waitzo-field__label" for="sr-branch">Branch</label>
+            <select id="sr-branch" class="lq-modal-select" formControlName="branch">
+              <option value="Main branch">Main branch</option>
+              <option value="West branch">West branch</option>
+              <option value="East branch">East branch</option>
+              <option value="All branches">All branches</option>
+            </select>
+          </div>
+
+          <ion-button type="submit" class="ws-save-btn sr-send-btn"> Send invitation </ion-button>
+        </div>
+
+        @if (emailError()) {
+        <span class="waitzo-field__error" role="alert">{{ emailError() }}</span>
+        } @if (inviteFeedback) {
+        <div class="ws-save-banner" role="status">{{ inviteFeedback }}</div>
+        }
+      </form>
+    </section>
+  </main>
+</app-workspace-shell>

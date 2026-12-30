@@ -1,0 +1,75 @@
+<app-auth-shell heading="Create your workspace" subheading="Set up your Waitzo workspace in minutes">
+  <form class="waitzo-auth-form" [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+    <div class="waitzo-field">
+      <label class="waitzo-field__label" for="signup-business">Business name</label>
+      <div class="waitzo-input-box" [class.waitzo-input-box--invalid]="isInvalid('businessName')">
+        <ion-input
+          id="signup-business"
+          class="waitzo-input"
+          type="text"
+          autocomplete="organization"
+          placeholder="Harbor Dental Studio"
+          formControlName="businessName"
+          aria-label="Business name"
+        />
+      </div>
+      @if (errorFor('businessName')) {
+      <span class="waitzo-field__error" role="alert">{{ errorFor('businessName') }}</span>
+      }
+    </div>
+
+    <div class="waitzo-field">
+      <label class="waitzo-field__label" for="signup-email">Work email</label>
+      <div class="waitzo-input-box" [class.waitzo-input-box--invalid]="isInvalid('email')">
+        <ion-input
+          id="signup-email"
+          class="waitzo-input"
+          type="email"
+          inputmode="email"
+          autocomplete="email"
+          placeholder="alex@company.com"
+          formControlName="email"
+          aria-label="Work email"
+        />
+      </div>
+      @if (errorFor('email')) {
+      <span class="waitzo-field__error" role="alert">{{ errorFor('email') }}</span>
+      }
+    </div>
+
+    <div class="waitzo-field">
+      <label class="waitzo-field__label" for="signup-password">Password</label>
+      <div class="waitzo-input-box" [class.waitzo-input-box--invalid]="isInvalid('password')">
+        <ion-input
+          id="signup-password"
+          class="waitzo-input"
+          [type]="showPassword ? 'text' : 'password'"
+          autocomplete="new-password"
+          placeholder="Create a strong password"
+          formControlName="password"
+          aria-label="Password"
+        />
+        <button
+          type="button"
+          class="waitzo-input-toggle"
+          (click)="togglePasswordVisibility()"
+          [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'"
+        >
+          <ion-icon [name]="showPassword ? 'eye-off-outline' : 'eye-outline'" />
+        </button>
+      </div>
+      @if (errorFor('password')) {
+      <span class="waitzo-field__error" role="alert">{{ errorFor('password') }}</span>
+      }
+    </div>
+
+    <ion-button expand="block" type="submit" class="waitzo-primary-btn"> Create account </ion-button>
+
+    <div class="waitzo-inline-links">
+      <span class="waitzo-muted-prompt">
+        Already registered?
+        <a class="waitzo-link" routerLink="/sign-in">Sign in</a>
+      </span>
+    </div>
+  </form>
+</app-auth-shell>

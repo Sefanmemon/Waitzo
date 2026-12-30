@@ -1,0 +1,136 @@
+<app-workspace-shell
+  contentId="settings-main"
+  workspaceLabel="WAITZO CLINIC"
+  branchTitle="Main branch"
+  [navItems]="navItems"
+  [activeNavId]="activeNavId"
+  userInitials="AR"
+  userName="Alex R."
+  userRole="Business"
+  (navSelected)="selectNav($event)"
+>
+  <main class="ws-container lq-container">
+    <header class="lq-header-row">
+      <div>
+        <h1 class="ws-page-header__title">Workspace settings</h1>
+        <p class="ws-page-header__subtitle">Changes apply to the selected branch</p>
+      </div>
+
+      <ion-button type="button" class="lq-new-btn" (click)="saveChanges()"> Save changes </ion-button>
+    </header>
+
+    @if (saveFeedback) {
+    <div class="ws-save-banner" role="status">{{ saveFeedback }}</div>
+    }
+
+    <form class="nf-grid" [formGroup]="settingsForm" (ngSubmit)="saveChanges()" novalidate>
+      <section class="ws-card st-card" aria-label="Branding and language">
+        <h2 class="ws-card__title">Branding &amp; language</h2>
+
+        <div class="waitzo-field">
+          <label class="waitzo-field__label" for="st-display-name">Display name</label>
+          <div class="waitzo-input-box">
+            <ion-input
+              id="st-display-name"
+              class="waitzo-input"
+              type="text"
+              formControlName="displayName"
+              aria-label="Display name"
+            />
+          </div>
+        </div>
+
+        <div class="waitzo-field">
+          <label class="waitzo-field__label" for="st-default-lang">Default language</label>
+          <div class="waitzo-input-box">
+            <ion-input
+              id="st-default-lang"
+              class="waitzo-input"
+              type="text"
+              formControlName="defaultLanguage"
+              aria-label="Default language"
+            />
+          </div>
+        </div>
+
+        <div class="waitzo-field">
+          <label class="waitzo-field__label" for="st-primary-color">Primary color</label>
+          <div class="waitzo-input-box">
+            <ion-input
+              id="st-primary-color"
+              class="waitzo-input"
+              type="text"
+              formControlName="primaryColor"
+              aria-label="Primary color"
+            />
+          </div>
+        </div>
+
+        <div class="st-checks">
+          <ion-checkbox class="nt-checkbox" labelPlacement="end" formControlName="showAttribution">
+            Show Waitzo attribution
+          </ion-checkbox>
+          <ion-checkbox class="nt-checkbox" labelPlacement="end" formControlName="allowLanguageSelection">
+            Allow customer language selection
+          </ion-checkbox>
+        </div>
+
+        <button type="button" class="lq-secondary-btn st-upload-btn" (click)="uploadLogo()">Upload logo</button>
+      </section>
+
+      <section class="ws-card st-card" aria-label="Privacy and queue policies">
+        <h2 class="ws-card__title">Privacy &amp; queue policies</h2>
+
+        <div class="waitzo-field">
+          <label class="waitzo-field__label" for="st-retention">Token retention</label>
+          <div class="waitzo-input-box">
+            <ion-input
+              id="st-retention"
+              class="waitzo-input"
+              type="text"
+              formControlName="tokenRetention"
+              aria-label="Token retention"
+            />
+          </div>
+        </div>
+
+        <div class="waitzo-field">
+          <label class="waitzo-field__label" for="st-grace">No-show grace period</label>
+          <div class="waitzo-input-box">
+            <ion-input
+              id="st-grace"
+              class="waitzo-input"
+              type="text"
+              formControlName="gracePeriod"
+              aria-label="No-show grace period"
+            />
+          </div>
+        </div>
+
+        <div class="st-checks">
+          <ion-checkbox class="nt-checkbox" labelPlacement="end" formControlName="requireOverrideReason">
+            Require reason for priority override
+          </ion-checkbox>
+          <ion-checkbox class="nt-checkbox" labelPlacement="end" formControlName="allowAnonymousWalkIns">
+            Allow anonymous walk-ins
+          </ion-checkbox>
+          <ion-checkbox class="nt-checkbox" labelPlacement="end" formControlName="collectFeedback">
+            Collect optional feedback
+          </ion-checkbox>
+        </div>
+
+        @if (showAuditLog) {
+        <ul class="cu-history-items st-audit-list">
+          @for (entry of auditEntries; track entry) {
+          <li>{{ entry }}</li>
+          }
+        </ul>
+        }
+
+        <button type="button" class="lq-secondary-btn st-audit-btn" (click)="toggleAuditLog()">
+          {{ showAuditLog ? 'Close audit log' : 'Open audit log' }}
+        </button>
+      </section>
+    </form>
+  </main>
+</app-workspace-shell>

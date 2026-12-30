@@ -1,0 +1,7 @@
+{
+  "name": "Waitzo",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "angular-standalone"
+}

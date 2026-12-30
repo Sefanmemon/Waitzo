@@ -1,0 +1,82 @@
+<app-workspace-shell
+  contentId="queue-control-main"
+  workspaceLabel="WAITZO CLINIC"
+  branchTitle="Main branch"
+  [navItems]="navItems"
+  [activeNavId]="activeNavId"
+  userInitials="AR"
+  userName="Alex R."
+  userRole="Business"
+  (navSelected)="selectNav($event)"
+>
+  <main class="ws-container lq-container">
+    <header class="lq-header-row">
+      <div>
+        <h1 class="ws-page-header__title">Queue control centre</h1>
+        <p class="ws-page-header__subtitle">
+          Main branch <span aria-hidden="true">&bull;</span> {{ services.length }} services
+        </p>
+      </div>
+
+      <ion-button type="button" class="lq-new-btn" routerLink="/settings"> Queue settings </ion-button>
+    </header>
+
+    <section class="qc-cards" aria-label="Active service queues">
+      @for (item of services; track item.id) {
+      <article class="qc-card">
+        <h2 class="qc-card__title">{{ item.title }}</h2>
+        <span
+          class="qc-badge"
+          [class.qc-badge--open]="item.status === 'Open'"
+          [class.qc-badge--paused]="item.status === 'Paused'"
+        >
+          {{ item.status }}
+        </span>
+        <div class="qc-card__token">{{ item.token }}</div>
+
+        <div class="qc-card__footer">
+          <span class="qc-card__waiting">{{ item.waiting }} waiting</span>
+          <a class="lq-secondary-btn qc-manage-btn" routerLink="/live-queue" [queryParams]="{ service: item.shortName }"
+            >Manage</a
+          >
+        </div>
+      </article>
+      }
+    </section>
+
+    <section class="lq-table-card" aria-label="Service queues">
+      <div class="qc-table-title">Service queues</div>
+
+      <div class="lq-table-head qc-table-cols" aria-hidden="true">
+        <span>Queue</span>
+        <span>Capacity</span>
+        <span>Average duration</span>
+        <span>Counters</span>
+        <span>Intake</span>
+      </div>
+
+      <div class="lq-table-body" role="list">
+        @for (item of services; track item.id) {
+        <div class="lq-table-row qc-table-cols" role="listitem">
+          <span class="lq-cell lq-cell--customer" data-label="Queue">{{ item.shortName }}</span>
+          <span class="lq-cell" data-label="Capacity">{{ item.servedCount }} / {{ item.dailyCapacity }}</span>
+          <span class="lq-cell" data-label="Average duration">{{ item.duration }}</span>
+          <span class="lq-cell" data-label="Counters">{{ item.counters }}</span>
+          <span class="lq-cell lq-cell--status" data-label="Intake">
+            <button
+              type="button"
+              class="qc-badge qc-badge--btn"
+              [class.qc-badge--open]="item.status === 'Open'"
+              [class.qc-badge--paused]="item.status === 'Paused'"
+              [attr.aria-label]="'Toggle intake for ' + item.shortName"
+              (click)="toggleIntake(item.id)"
+            >
+              {{ item.status }}
+            </button>
+          </span>
+        </div>
+        }
+      </div>
+    </section>
+  </main>
+</app-workspace-shell>

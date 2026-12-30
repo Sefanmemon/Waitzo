@@ -1,0 +1,169 @@
+<app-workspace-shell
+  contentId="reports-main"
+  workspaceLabel="WAITZO CLINIC"
+  branchTitle="Main branch"
+  [navItems]="navItems"
+  [activeNavId]="activeNavId"
+  userInitials="AR"
+  userName="Alex R."
+  userRole="Business"
+  (navSelected)="selectNav($event)"
+>
+  <main class="ws-container lq-container">
+    <header class="lq-header-row">
+      <div>
+        <h1 class="ws-page-header__title">Reports &amp; analytics</h1>
+        <p class="ws-page-header__subtitle">
+          1&ndash;15 December 2026 <span aria-hidden="true">&bull;</span> Main branch
+        </p>
+      </div>
+
+      <ion-button type="button" class="lq-new-btn" (click)="exportCsv()"> Export CSV </ion-button>
+    </header>
+
+    @if (exportFeedback) {
+    <div class="ws-save-banner" role="status">{{ exportFeedback }}</div>
+    }
+
+    <section class="lq-toolbar-row" aria-label="Report filters">
+      <div class="lq-filters cu-filters">
+        <select class="lq-filter-select" [(ngModel)]="selectedRange" aria-label="Filter by date range">
+          <option value="Last 15 days">Last 15 days</option>
+          <option value="Last 30 days">Last 30 days</option>
+          <option value="This week">This week</option>
+        </select>
+
+        <select class="lq-filter-select" [(ngModel)]="selectedService" aria-label="Filter by service">
+          <option value="All services">All services</option>
+          <option value="General">General</option>
+          <option value="Dental">Dental</option>
+          <option value="Checkup">Checkup</option>
+        </select>
+      </div>
+
+      <div class="lq-search-box">
+        <input
+          type="search"
+          class="lq-search-input"
+          placeholder="Search report"
+          aria-label="Search report"
+          [(ngModel)]="searchQuery"
+        />
+      </div>
+    </section>
+
+    <section class="lq-kpis" aria-label="Report metrics">
+      @for (kpi of kpis; track kpi.label) {
+      <article class="lq-kpi-card">
+        <span class="lq-kpi-card__label">{{ kpi.label }}</span>
+        <strong class="lq-kpi-card__value">{{ kpi.value }}</strong>
+        <span class="lq-kpi-card__note">{{ kpi.note }}</span>
+      </article>
+      }
+    </section>
+
+    <section class="ov-charts-grid">
+      <article class="ws-card ov-chart-card" aria-label="Visits by weekday">
+        <div>
+          <h2 class="ws-card__title">Visits by weekday</h2>
+          <p class="ws-card__subtitle">Compare demand across the selected period</p>
+        </div>
+
+        <div class="ov-bar-chart">
+          <div class="ov-y-axis" aria-hidden="true">
+            <span>60</span>
+            <span>40</span>
+            <span>20</span>
+            <span>0</span>
+          </div>
+
+          <div class="ov-bars-area rp-bars-area">
+            @for (point of weekdayDemand; track point.day) {
+            <button
+              type="button"
+              class="ov-bar-col"
+              [attr.aria-label]="point.day + ': ' + point.visits + ' visits'"
+              [attr.aria-pressed]="activeDay === point.day"
+              (click)="selectDay(point.day)"
+            >
+              <span class="ov-bar-track rp-bar-track">
+                <span
+                  class="ov-bar"
+                  [class.ov-bar--peak]="activeDay === point.day"
+                  [style.height.%]="point.percent"
+                ></span>
+              </span>
+              <span class="ov-bar-label">{{ point.day }}</span>
+            </button>
+            }
+          </div>
+        </div>
+      </article>
+
+      <article class="ws-card ov-chart-card" aria-label="Service completion">
+        <h2 class="ws-card__title">Service completion</h2>
+
+        <div class="ov-breakdown-body">
+          <div class="ov-donut-wrap">
+            <svg viewBox="0 0 120 120" class="ov-donut" role="img" aria-label="182 total visits completion breakdown">
+              <circle cx="60" cy="60" r="46" fill="none" stroke="#eef2f7" stroke-width="14" />
+              <circle
+                cx="60"
+                cy="60"
+                r="46"
+                fill="none"
+                stroke="#0c8a5c"
+                stroke-width="14"
+                stroke-dasharray="241 289"
+                transform="rotate(-90 60 60)"
+              />
+              <circle
+                cx="60"
+                cy="60"
+                r="46"
+                fill="none"
+                stroke="#1662e1"
+                stroke-width="14"
+                stroke-dasharray="22 289"
+                stroke-dashoffset="-241"
+                transform="rotate(-90 60 60)"
+              />
+              <circle
+                cx="60"
+                cy="60"
+                r="46"
+                fill="none"
+                stroke="#e0a136"
+                stroke-width="14"
+                stroke-dasharray="26 289"
+                stroke-dashoffset="-263"
+                transform="rotate(-90 60 60)"
+              />
+            </svg>
+            <div class="ov-donut-center">
+              <strong class="ov-donut-total">182</strong>
+              <span class="ov-donut-caption">Total</span>
+            </div>
+          </div>
+
+          <ul class="ov-legend">
+            @for (slice of completionBreakdown; track slice.label) {
+            <li class="ov-legend-item">
+              <span class="ov-legend-label">
+                <span
+                  class="ov-dot"
+                  [class.ov-dot--completed]="slice.tone === 'completed'"
+                  [class.ov-dot--waiting]="slice.tone === 'waiting'"
+                  [class.ov-dot--other]="slice.tone === 'other'"
+                ></span>
+                {{ slice.label }}
+              </span>
+              <strong class="ov-legend-val">{{ slice.count }}</strong>
+            </li>
+            }
+          </ul>
+        </div>
+      </article>
+    </section>
+  </main>
+</app-workspace-shell>

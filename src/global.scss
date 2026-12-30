@@ -1,0 +1,256 @@
+/*
+ * App Global CSS
+ * ----------------------------------------------------------------------------
+ */
+
+@use './theme/layouts';
+
+/* Core CSS required for Ionic components to work properly */
+@import '@ionic/angular/css/core.css';
+
+/* Basic CSS for apps built with Ionic */
+@import '@ionic/angular/css/normalize.css';
+@import '@ionic/angular/css/structure.css';
+@import '@ionic/angular/css/typography.css';
+@import '@ionic/angular/css/display.css';
+
+/* Optional CSS utils */
+@import '@ionic/angular/css/padding.css';
+@import '@ionic/angular/css/float-elements.css';
+@import '@ionic/angular/css/text-alignment.css';
+@import '@ionic/angular/css/text-transformation.css';
+@import '@ionic/angular/css/flex-utils.css';
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--waitzo-bg);
+  color: var(--waitzo-text);
+  font-family: var(--ion-font-family);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Shared Waitzo Authentication Form Controls */
+.waitzo-auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.waitzo-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.waitzo-field__label {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--waitzo-text);
+  line-height: 1.3;
+}
+
+.waitzo-input-box {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 6px 0 14px;
+  background-color: var(--waitzo-surface);
+  border: 1px solid var(--waitzo-border);
+  border-radius: var(--waitzo-radius-control);
+  overflow: hidden;
+  transition:
+    border-color 0.16s ease,
+    box-shadow 0.16s ease;
+
+  &:hover {
+    border-color: var(--waitzo-border-strong);
+  }
+
+  &:focus-within {
+    border-color: var(--waitzo-blue);
+    box-shadow: 0 0 0 3px var(--waitzo-blue-tint);
+  }
+
+  &--invalid {
+    border-color: var(--waitzo-danger);
+
+    &:focus-within {
+      border-color: var(--waitzo-danger);
+      box-shadow: 0 0 0 3px rgba(217, 45, 32, 0.12);
+    }
+  }
+}
+
+.waitzo-input {
+  --background: transparent;
+  --color: var(--waitzo-text);
+  --placeholder-color: #7c8b9e;
+  --placeholder-opacity: 1;
+  --padding-start: 0;
+  --padding-end: 10px;
+  --padding-top: 11px;
+  --padding-bottom: 11px;
+  --highlight-color-focused: transparent;
+  --highlight-color-valid: transparent;
+  --highlight-color-invalid: transparent;
+  flex: 1;
+  min-width: 0;
+  min-height: 46px;
+  font-size: 0.9375rem;
+}
+
+.waitzo-input input:-webkit-autofill,
+.waitzo-input input:-webkit-autofill:hover,
+.waitzo-input input:-webkit-autofill:focus,
+.waitzo-input input:-webkit-autofill:active {
+  -webkit-box-shadow: 0 0 0 1000px var(--waitzo-surface) inset !important;
+  box-shadow: 0 0 0 1000px var(--waitzo-surface) inset !important;
+  -webkit-text-fill-color: var(--waitzo-text) !important;
+  caret-color: var(--waitzo-text);
+  transition: background-color 9999s ease-in-out 0s;
+}
+
+@media (max-width: 679px) {
+  .waitzo-auth-form {
+    gap: 16px;
+  }
+
+  .waitzo-input {
+    font-size: 0.9375rem;
+  }
+
+  .waitzo-primary-btn {
+    min-height: 48px;
+  }
+}
+
+.waitzo-input-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--waitzo-text-muted);
+  cursor: pointer;
+  transition:
+    color 0.15s ease,
+    background-color 0.15s ease;
+
+  &:hover {
+    color: var(--waitzo-text);
+    background-color: var(--waitzo-surface-subtle);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--waitzo-blue);
+    outline-offset: 1px;
+  }
+
+  ion-icon {
+    font-size: 1.15rem;
+  }
+}
+
+.waitzo-field__error {
+  font-size: 0.78125rem;
+  line-height: 1.35;
+  color: var(--waitzo-danger);
+}
+
+.waitzo-auth-error {
+  padding: 10px 12px;
+  border: 1px solid #f7d4d4;
+  border-radius: var(--waitzo-radius-control);
+  background: #fdecec;
+  color: #b42318;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+.waitzo-btn-spinner {
+  width: 16px;
+  height: 16px;
+  margin-right: 8px;
+}
+
+.waitzo-primary-btn {
+  --background: var(--waitzo-blue);
+  --background-hover: var(--waitzo-blue-hover);
+  --background-activated: var(--waitzo-blue-active);
+  --background-focused: var(--waitzo-blue-hover);
+  --color: #ffffff;
+  --border-radius: var(--waitzo-radius-control);
+  --box-shadow: none;
+  --padding-top: 14px;
+  --padding-bottom: 14px;
+  margin: 4px 0 0;
+  min-height: 46px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-transform: none;
+  transition:
+    transform 0.12s ease,
+    filter 0.15s ease;
+
+  &:hover {
+    filter: brightness(0.97);
+  }
+
+  &:active {
+    transform: translateY(1px);
+  }
+}
+
+.waitzo-inline-links {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.waitzo-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 4px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--waitzo-blue);
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+  transition: color 0.15s ease;
+
+  &:hover {
+    color: var(--waitzo-blue-hover);
+    text-decoration: underline;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--waitzo-blue);
+    outline-offset: 2px;
+  }
+}
+
+.waitzo-muted-prompt {
+  font-size: 0.875rem;
+  color: var(--waitzo-text-secondary);
+}

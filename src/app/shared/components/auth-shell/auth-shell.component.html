@@ -1,0 +1,57 @@
+<ion-content class="auth-page" [scrollY]="true">
+  <main class="auth-stage">
+    <section class="auth-card" aria-label="Waitzo authentication">
+      <aside class="auth-brand-panel">
+        <div class="auth-brand-panel__top">
+          <app-waitzo-logo tone="light" />
+        </div>
+
+        <div class="auth-brand-panel__copy">
+          <h2 class="auth-brand-panel__headline">Faster check-ins, calmer lobbies.</h2>
+          <p class="auth-brand-panel__summary">
+            Organize live waitlists, schedule visits, and share real-time updates from one calm workspace.
+          </p>
+        </div>
+      </aside>
+
+      <div class="auth-form-panel">
+        <div class="auth-form-panel__inner">
+          <header class="auth-form-panel__header">
+            <h1 class="auth-form-panel__title">{{ heading }}</h1>
+            <p class="auth-form-panel__subtitle">{{ subheading }}</p>
+          </header>
+
+          <div class="auth-form-panel__body">
+            <ng-content />
+          </div>
+
+          <footer class="auth-footer" aria-label="Legal and support links">
+            <button type="button" class="auth-footer__link" (click)="openSupport('privacy')">Privacy</button>
+            <span class="auth-footer__dot" aria-hidden="true">&bull;</span>
+            <button type="button" class="auth-footer__link" (click)="openSupport('terms')">Terms</button>
+            <span class="auth-footer__dot" aria-hidden="true">&bull;</span>
+            <button type="button" class="auth-footer__link" (click)="openSupport('help')">Help</button>
+          </footer>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <ion-modal [isOpen]="activeTopic !== null" (didDismiss)="closeSupport()">
+    <ng-template>
+      <ion-header>
+        <ion-toolbar>
+          <ion-title>{{ activeTopic?.title }}</ion-title>
+          <ion-buttons slot="end">
+            <ion-button (click)="closeSupport()" aria-label="Close dialog">
+              <ion-icon slot="icon-only" name="close-outline" />
+            </ion-button>
+          </ion-buttons>
+        </ion-toolbar>
+      </ion-header>
+      <ion-content class="ion-padding">
+        <p class="support-modal__text">{{ activeTopic?.body }}</p>
+      </ion-content>
+    </ng-template>
+  </ion-modal>
+</ion-content>

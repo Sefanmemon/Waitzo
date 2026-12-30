@@ -1,0 +1,171 @@
+<app-workspace-shell
+  contentId="workspace-setup-main"
+  [workspaceLabel]="workspaceLabel"
+  [branchTitle]="branchForm.controls.branchName.value || 'Main branch'"
+  [navItems]="navItems"
+  [activeNavId]="activeNavId"
+  [userInitials]="userInitials"
+  [userName]="userName"
+  userRole="Business"
+  (navSelected)="selectNav($event)"
+>
+  <main class="ws-container">
+    <header class="ws-page-header">
+      <h1 class="ws-page-header__title">Set up your workspace</h1>
+      <p class="ws-page-header__subtitle">
+        Step 2 of 5 <span aria-hidden="true">&bull;</span> Create your first branch
+      </p>
+    </header>
+
+    <div class="ws-grid">
+      <section class="ws-card ws-progress-card" aria-label="Setup progress">
+        <h2 class="ws-card__title">Setup progress</h2>
+
+        <ol class="ws-stepper">
+          @for (step of steps; track step.number) {
+          <li class="ws-step" [class.ws-step--active]="step.state === 'active'">
+            <span
+              class="ws-step__circle"
+              [class.ws-step__circle--done]="step.state === 'done'"
+              [class.ws-step__circle--active]="step.state === 'active'"
+              aria-hidden="true"
+            >
+              @if (step.state === 'done') {
+              <ion-icon name="checkmark-outline" />
+              } @else { {{ step.number }} }
+            </span>
+            <div class="ws-step__text">
+              <div class="ws-step__title">{{ step.title }}</div>
+              <div class="ws-step__status">{{ step.statusText }}</div>
+            </div>
+          </li>
+          }
+        </ol>
+      </section>
+
+      <section class="ws-card ws-form-card" aria-label="Branch information">
+        <header class="ws-form-card__header">
+          <h2 class="ws-card__title">Branch information</h2>
+          <p class="ws-card__subtitle">Customers will see this name and address on the public portal.</p>
+        </header>
+
+        <form class="ws-form" [formGroup]="branchForm" (ngSubmit)="saveBranch()" novalidate>
+          <div class="ws-form-row">
+            <div class="waitzo-field">
+              <label class="waitzo-field__label" for="branch-name">Branch name</label>
+              <div class="waitzo-input-box" [class.waitzo-input-box--invalid]="isInvalid('branchName')">
+                <ion-input
+                  id="branch-name"
+                  class="waitzo-input"
+                  type="text"
+                  placeholder="Main branch"
+                  formControlName="branchName"
+                  aria-label="Branch name"
+                />
+              </div>
+              @if (errorFor('branchName')) {
+              <span class="waitzo-field__error" role="alert"> {{ errorFor('branchName') }} </span>
+              }
+            </div>
+
+            <div class="waitzo-field">
+              <label class="waitzo-field__label" for="branch-timezone">Timezone</label>
+              <div class="waitzo-input-box" [class.waitzo-input-box--invalid]="isInvalid('timezone')">
+                <ion-input
+                  id="branch-timezone"
+                  class="waitzo-input"
+                  type="text"
+                  placeholder="Asia/Kolkata"
+                  formControlName="timezone"
+                  aria-label="Timezone"
+                />
+              </div>
+              @if (errorFor('timezone')) {
+              <span class="waitzo-field__error" role="alert"> {{ errorFor('timezone') }} </span>
+              }
+            </div>
+          </div>
+
+          <div class="waitzo-field">
+            <label class="waitzo-field__label" for="branch-address">Address</label>
+            <div class="waitzo-input-box" [class.waitzo-input-box--invalid]="isInvalid('address')">
+              <ion-input
+                id="branch-address"
+                class="waitzo-input"
+                type="text"
+                placeholder="Ahmedabad, Gujarat"
+                formControlName="address"
+                aria-label="Address"
+              />
+            </div>
+            @if (errorFor('address')) {
+            <span class="waitzo-field__error" role="alert">{{ errorFor('address') }}</span>
+            }
+          </div>
+
+          <div class="ws-form-row">
+            <div class="waitzo-field">
+              <label class="waitzo-field__label" for="branch-opens">Opens at</label>
+              <div class="waitzo-input-box" [class.waitzo-input-box--invalid]="isInvalid('opensAt')">
+                <ion-input
+                  id="branch-opens"
+                  class="waitzo-input"
+                  type="text"
+                  placeholder="09:00 AM"
+                  formControlName="opensAt"
+                  aria-label="Opens at"
+                />
+              </div>
+              @if (errorFor('opensAt')) {
+              <span class="waitzo-field__error" role="alert">{{ errorFor('opensAt') }}</span>
+              }
+            </div>
+
+            <div class="waitzo-field">
+              <label class="waitzo-field__label" for="branch-closes">Closes at</label>
+              <div class="waitzo-input-box" [class.waitzo-input-box--invalid]="isInvalid('closesAt')">
+                <ion-input
+                  id="branch-closes"
+                  class="waitzo-input"
+                  type="text"
+                  placeholder="07:00 PM"
+                  formControlName="closesAt"
+                  aria-label="Closes at"
+                />
+              </div>
+              @if (errorFor('closesAt')) {
+              <span class="waitzo-field__error" role="alert">{{ errorFor('closesAt') }}</span>
+              }
+            </div>
+          </div>
+
+          <div class="waitzo-field">
+            <span class="waitzo-field__label" id="working-days-label">Working days</span>
+            <div class="ws-days" role="group" aria-labelledby="working-days-label">
+              @for (day of workingDays; track day.name; let i = $index) {
+              <button
+                type="button"
+                class="ws-day-btn"
+                [class.ws-day-btn--selected]="day.selected"
+                [attr.aria-pressed]="day.selected"
+                [attr.aria-label]="day.name"
+                (click)="toggleDay(i)"
+              >
+                {{ day.code }}
+              </button>
+              }
+            </div>
+          </div>
+
+          @if (saveMessage) {
+          <div class="ws-save-banner" role="status">{{ saveMessage }}</div>
+          }
+
+          <div class="ws-form-actions">
+            <ion-button type="submit" class="ws-save-btn">Save &amp; continue</ion-button>
+          </div>
+        </form>
+      </section>
+    </div>
+  </main>
+</app-workspace-shell>

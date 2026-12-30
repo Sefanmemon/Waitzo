@@ -1,0 +1,175 @@
+<app-workspace-shell
+  contentId="services-counters-main"
+  workspaceLabel="WAITZO CLINIC"
+  branchTitle="Main branch"
+  [navItems]="navItems"
+  [activeNavId]="activeNavId"
+  userInitials="AR"
+  userName="Alex R."
+  userRole="Business"
+  (navSelected)="selectNav($event)"
+>
+  <main class="ws-container lq-container">
+    <header class="lq-header-row">
+      <div>
+        <h1 class="ws-page-header__title">Services &amp; counters</h1>
+        <p class="ws-page-header__subtitle">Main branch</p>
+      </div>
+
+      <ion-button type="button" class="lq-new-btn" (click)="openAddModal()">
+        <ion-icon slot="start" name="add-outline" aria-hidden="true" />
+        Add service
+      </ion-button>
+    </header>
+
+    <section class="lq-table-card" aria-label="Services list">
+      <div class="qc-table-title">Services</div>
+
+      <div class="lq-table-head sc-services-cols" aria-hidden="true">
+        <span>Service</span>
+        <span>Prefix</span>
+        <span>Avg. duration</span>
+        <span>Daily limit</span>
+        <span>Status</span>
+      </div>
+
+      <div class="lq-table-body" role="list">
+        @for (srv of services; track srv.id) {
+        <div class="lq-table-row sc-services-cols" role="listitem">
+          <span class="lq-cell lq-cell--customer" data-label="Service">{{ srv.name }}</span>
+          <span class="lq-cell" data-label="Prefix">{{ srv.prefix }}</span>
+          <span class="lq-cell" data-label="Avg. duration">{{ srv.avgDuration }}</span>
+          <span class="lq-cell" data-label="Daily limit">{{ srv.dailyLimit }}</span>
+          <span class="lq-cell lq-cell--status" data-label="Status">
+            <button
+              type="button"
+              class="qc-badge qc-badge--btn"
+              [class.qc-badge--open]="srv.status === 'Active'"
+              [class.qc-badge--paused]="srv.status === 'Paused'"
+              [attr.aria-label]="'Toggle status for ' + srv.name"
+              (click)="toggleServiceStatus(srv.id)"
+            >
+              {{ srv.status }}
+            </button>
+          </span>
+        </div>
+        }
+      </div>
+    </section>
+
+    <section class="lq-table-card" aria-label="Counters list">
+      <div class="qc-table-title">Counters</div>
+
+      <div class="lq-table-head sc-counters-cols" aria-hidden="true">
+        <span>Counter</span>
+        <span>Assigned services</span>
+        <span>Assigned staff</span>
+        <span>Status</span>
+      </div>
+
+      <div class="lq-table-body" role="list">
+        @for (cnt of counters; track cnt.id) {
+        <div class="lq-table-row sc-counters-cols" role="listitem">
+          <span class="lq-cell lq-cell--customer" data-label="Counter">{{ cnt.name }}</span>
+          <span class="lq-cell" data-label="Assigned services">{{ cnt.assignedService }}</span>
+          <span class="lq-cell" data-label="Assigned staff">{{ cnt.assignedStaff }}</span>
+          <span class="lq-cell lq-cell--status" data-label="Status">
+            <button
+              type="button"
+              class="qc-badge qc-badge--btn"
+              [class.qc-badge--open]="cnt.status === 'Online'"
+              [class.br-badge--closed]="cnt.status === 'Offline'"
+              [attr.aria-label]="'Toggle status for ' + cnt.name"
+              (click)="toggleCounterStatus(cnt.id)"
+            >
+              {{ cnt.status }}
+            </button>
+          </span>
+        </div>
+        }
+      </div>
+    </section>
+  </main>
+</app-workspace-shell>
+
+<ion-modal [isOpen]="isAddModalOpen" (didDismiss)="closeAddModal()">
+  <ng-template>
+    <ion-header>
+      <ion-toolbar>
+        <ion-title>Add service</ion-title>
+        <ion-buttons slot="end">
+          <ion-button (click)="closeAddModal()" aria-label="Close dialog">
+            <ion-icon slot="icon-only" name="close-outline" />
+          </ion-button>
+        </ion-buttons>
+      </ion-toolbar>
+    </ion-header>
+
+    <ion-content class="ion-padding">
+      <form class="waitzo-auth-form" [formGroup]="serviceForm" (ngSubmit)="saveService()" novalidate>
+        <div class="waitzo-field">
+          <label class="waitzo-field__label" for="sc-name">Service name</label>
+          <div class="waitzo-input-box" [class.waitzo-input-box--invalid]="isNameInvalid()">
+            <ion-input
+              id="sc-name"
+              class="waitzo-input"
+              type="text"
+              placeholder="Eye checkup"
+              formControlName="name"
+              aria-label="Service name"
+            />
+          </div>
+          @if (nameError()) {
+          <span class="waitzo-field__error" role="alert">{{ nameError() }}</span>
+          }
+        </div>
+
+        <div class="ws-form-row">
+          <div class="waitzo-field">
+            <label class="waitzo-field__label" for="sc-prefix">Prefix</label>
+            <div class="waitzo-input-box">
+              <ion-input
+                id="sc-prefix"
+                class="waitzo-input"
+                type="text"
+                placeholder="D"
+                formControlName="prefix"
+                aria-label="Prefix"
+              />
+            </div>
+          </div>
+
+          <div class="waitzo-field">
+            <label class="waitzo-field__label" for="sc-duration">Avg. duration</label>
+            <div class="waitzo-input-box">
+              <ion-input
+                id="sc-duration"
+                class="waitzo-input"
+                type="text"
+                placeholder="10 min"
+                formControlName="avgDuration"
+                aria-label="Average duration"
+              />
+            </div>
+          </div>
+        </div>
+
+        <div class="waitzo-field">
+          <label class="waitzo-field__label" for="sc-limit">Daily limit</label>
+          <div class="waitzo-input-box">
+            <ion-input
+              id="sc-limit"
+              class="waitzo-input"
+              type="number"
+              placeholder="40"
+              formControlName="dailyLimit"
+              aria-label="Daily limit"
+            />
+          </div>
+        </div>
+
+        <ion-button expand="block" type="submit" class="waitzo-primary-btn"> Save service </ion-button>
+      </form>
+    </ion-content>
+  </ng-template>
+</ion-modal>

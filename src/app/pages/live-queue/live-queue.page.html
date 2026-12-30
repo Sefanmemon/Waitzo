@@ -1,0 +1,152 @@
+<app-workspace-shell
+  contentId="live-queue-main"
+  workspaceLabel="WAITZO CLINIC"
+  branchTitle="Main branch"
+  [navItems]="navItems"
+  [activeNavId]="activeNavId"
+  userInitials="AR"
+  userName="Alex R."
+  userRole="Reception"
+  (navSelected)="selectNav($event)"
+>
+  <main class="ws-container lq-container">
+    <header class="lq-header-row">
+      <div>
+        <h1 class="ws-page-header__title">Live queue</h1>
+        <p class="ws-page-header__subtitle">
+          Tuesday, 15 December 2026 <span aria-hidden="true">&bull;</span> {{ selectedService }}
+        </p>
+      </div>
+
+      <div class="lq-header-actions">
+        <a class="lq-secondary-btn lq-header-link" routerLink="/queue-control">Queue control</a>
+        <ion-button type="button" class="lq-new-btn" routerLink="/new-token">
+          <ion-icon slot="start" name="add-outline" aria-hidden="true" />
+          New token
+        </ion-button>
+      </div>
+    </header>
+
+    <section class="lq-kpis" aria-label="Queue summary metrics">
+      <article class="lq-kpi-card">
+        <span class="lq-kpi-card__label">Waiting</span>
+        <strong class="lq-kpi-card__value">{{ store.waitingCount }}</strong>
+        <span class="lq-kpi-card__note">4 arriving soon</span>
+      </article>
+
+      <article class="lq-kpi-card">
+        <span class="lq-kpi-card__label">Serving</span>
+        <strong class="lq-kpi-card__value">{{ formattedServingCount }}</strong>
+        <span class="lq-kpi-card__note">2 active counters</span>
+      </article>
+
+      <article class="lq-kpi-card">
+        <span class="lq-kpi-card__label">Completed</span>
+        <strong class="lq-kpi-card__value">{{ store.completedCount }}</strong>
+        <span class="lq-kpi-card__note">Today</span>
+      </article>
+
+      <article class="lq-kpi-card">
+        <span class="lq-kpi-card__label">Average wait</span>
+        <strong class="lq-kpi-card__value">{{ store.averageWait }}</strong>
+        <span class="lq-kpi-card__note">Last 60 minutes</span>
+      </article>
+    </section>
+
+    <section class="lq-toolbar-row" aria-label="Queue filters">
+      <div class="lq-filters">
+        <select class="lq-filter-select" [(ngModel)]="selectedService" aria-label="Filter by service">
+          <option value="All services">All services</option>
+          <option value="General">General</option>
+          <option value="Dental">Dental</option>
+          <option value="Checkup">Checkup</option>
+        </select>
+
+        <select class="lq-filter-select" [(ngModel)]="selectedStatus" aria-label="Filter by status">
+          <option value="Waiting">Waiting</option>
+          <option value="All statuses">All statuses</option>
+          <option value="Serving">Serving</option>
+        </select>
+
+        <select class="lq-filter-select" [(ngModel)]="selectedCounter" aria-label="Filter by counter">
+          <option value="All counters">All counters</option>
+          <option value="Counter 01">Counter 01</option>
+          <option value="Counter 02">Counter 02</option>
+          <option value="Counter 03">Counter 03</option>
+        </select>
+      </div>
+
+      <div class="lq-search-box">
+        <input
+          type="search"
+          class="lq-search-input"
+          [(ngModel)]="searchQuery"
+          placeholder="Search token or name"
+          aria-label="Search token or name"
+        />
+      </div>
+    </section>
+
+    <section class="lq-main-grid">
+      <article class="lq-table-card" aria-label="Waiting queue list">
+        <div class="lq-table-head" aria-hidden="true">
+          <span>Token</span>
+          <span>Customer</span>
+          <span>Service</span>
+          <span>Wait</span>
+          <span>Status</span>
+        </div>
+
+        <div class="lq-table-body" role="list">
+          @for (row of filteredRows; track row.token) {
+          <div class="lq-table-row" role="listitem">
+            <span class="lq-cell lq-cell--token" data-label="Token">{{ row.token }}</span>
+            <span class="lq-cell lq-cell--customer" data-label="Customer">{{ row.customer }}</span>
+            <span class="lq-cell" data-label="Service">{{ row.service }}</span>
+            <span class="lq-cell" data-label="Wait">{{ row.wait }}</span>
+            <span class="lq-cell lq-cell--status" data-label="Status">
+              <span class="lq-status-pill">{{ row.status }}</span>
+            </span>
+          </div>
+          } @empty {
+          <div class="lq-empty-row">No matching tokens in the queue.</div>
+          }
+        </div>
+      </article>
+
+      <aside class="lq-counter-card" aria-label="Active counter control">
+        <header class="lq-counter-card__header lq-counter-head-row">
+          <div>
+            <h2 class="ws-card__title">Counter 01</h2>
+            <p class="ws-card__subtitle">{{ store.currentServiceNote }}</p>
+          </div>
+          <a class="lq-console-link" routerLink="/counter-console">Focus view</a>
+        </header>
+
+        <div class="lq-counter-card__token-wrap">
+          <div class="lq-counter-card__token">{{ store.currentToken }}</div>
+          <div class="lq-counter-card__elapsed">
+            Serving <span aria-hidden="true">&bull;</span> {{ store.elapsedTime }} elapsed
+          </div>
+        </div>
+
+        <ion-button expand="block" type="button" class="lq-complete-btn" (click)="completeService()">
+          Complete service
+        </ion-button>
+
+        <div class="lq-counter-card__secondary">
+          <button type="button" class="lq-secondary-btn" (click)="recallToken()">Recall</button>
+          <button type="button" class="lq-secondary-btn" (click)="toggleMoreActions()">More actions</button>
+        </div>
+
+        @if (showMoreActions) {
+        <div class="lq-more-actions">
+          <button type="button" class="lq-more-actions__btn" (click)="resetElapsed()">Reset elapsed timer</button>
+        </div>
+        } @if (counterFeedback) {
+        <p class="lq-counter-feedback" role="status">{{ counterFeedback }}</p>
+        }
+      </aside>
+    </section>
+  </main>
+</app-workspace-shell>

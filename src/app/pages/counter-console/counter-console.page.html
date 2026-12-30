@@ -1,0 +1,88 @@
+<app-workspace-shell
+  contentId="counter-console-main"
+  workspaceLabel="WAITZO CLINIC"
+  branchTitle="Main branch"
+  [navItems]="navItems"
+  [activeNavId]="activeNavId"
+  userInitials="AR"
+  userName="Alex R."
+  userRole="Reception"
+  (navSelected)="selectNav($event)"
+>
+  <main class="ws-container lq-container">
+    <header class="lq-header-row">
+      <div>
+        <h1 class="ws-page-header__title">Counter 01</h1>
+        <p class="ws-page-header__subtitle">
+          {{ store.currentServiceNote }} <span aria-hidden="true">&bull;</span> Session started at 9:00 AM
+        </p>
+      </div>
+
+      <a class="lq-secondary-btn lq-header-link" routerLink="/live-queue">Live queue</a>
+    </header>
+
+    <div class="cc-grid">
+      <section class="ws-card cc-current-card" aria-label="Current customer">
+        <div class="cc-current-card__top">
+          <h2 class="ws-card__title">Current customer</h2>
+          <span class="qc-badge qc-badge--open">{{ statusLabel }}</span>
+        </div>
+
+        <div class="cc-hero">
+          <div class="cc-hero__token">{{ store.currentToken }}</div>
+          <div class="cc-hero__timer">{{ store.elapsedTime }}</div>
+          <span class="cc-hero__label">Time in service</span>
+        </div>
+
+        @if (actionFeedback) {
+        <p class="ws-save-banner cc-feedback" role="status">{{ actionFeedback }}</p>
+        }
+
+        <div class="cc-actions">
+          <ion-button expand="block" type="button" class="lq-complete-btn cc-complete-btn" (click)="completeService()">
+            Complete service
+          </ion-button>
+
+          <div class="cc-secondary-row">
+            <button type="button" class="lq-secondary-btn" (click)="recallCustomer()">Recall</button>
+            <button type="button" class="lq-secondary-btn" (click)="transferCustomer()">Transfer</button>
+            <button type="button" class="lq-secondary-btn cc-noshow-btn" (click)="markNoShow()">No-show</button>
+          </div>
+        </div>
+      </section>
+
+      <aside class="nt-side-stack">
+        <section class="ws-card" aria-label="Session summary">
+          <h2 class="ws-card__title">Session summary</h2>
+
+          <div class="cc-summary-row">
+            <strong class="cc-summary-completed">{{ store.completedCount }} completed</strong>
+            <span class="cc-summary-waiting">{{ store.waitingCount }} waiting</span>
+          </div>
+        </section>
+
+        <section class="lq-table-card" aria-label="Up next">
+          <div class="qc-table-title">Up next</div>
+
+          <div class="lq-table-head cc-upnext-cols" aria-hidden="true">
+            <span>Next token</span>
+            <span>Service</span>
+            <span class="cc-wait-col">Wait</span>
+          </div>
+
+          <div class="lq-table-body" role="list">
+            @for (item of upNext; track item.token) {
+            <div class="lq-table-row cc-upnext-cols" role="listitem">
+              <span class="lq-cell lq-cell--customer">{{ item.token }}</span>
+              <span class="lq-cell">{{ item.service }}</span>
+              <span class="lq-cell cc-wait-col">{{ item.wait }}</span>
+            </div>
+            } @empty {
+            <div class="lq-empty-row">No tokens waiting in queue.</div>
+            }
+          </div>
+        </section>
+      </aside>
+    </div>
+  </main>
+</app-workspace-shell>

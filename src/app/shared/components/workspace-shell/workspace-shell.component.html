@@ -1,0 +1,70 @@
+<ion-split-pane class="ws-split-pane" [contentId]="contentId" when="lg">
+  <ion-menu class="ws-sidebar" [menuId]="contentId + '-menu'" [contentId]="contentId" type="overlay">
+    <ion-content class="ws-sidebar__content">
+      <div class="ws-sidebar__inner">
+        <div class="ws-sidebar__brand">
+          <app-waitzo-logo tone="light" />
+        </div>
+
+        <div class="ws-sidebar__section-label">{{ workspaceLabel }}</div>
+
+        <nav class="ws-nav" aria-label="Workspace navigation">
+          @for (item of navItems; track item.id) {
+            @if (item.route) {
+              <a class="ws-nav__item" [class.ws-nav__item--active]="activeNavId === item.id" [routerLink]="item.route">
+                <ion-icon class="ws-nav__icon" [name]="item.icon" aria-hidden="true" />
+                <span>{{ item.label }}</span>
+              </a>
+            } @else {
+              <button
+                type="button"
+                class="ws-nav__item"
+                [class.ws-nav__item--active]="activeNavId === item.id"
+                (click)="selectNav(item.id)"
+              >
+                <ion-icon class="ws-nav__icon" [name]="item.icon" aria-hidden="true" />
+                <span>{{ item.label }}</span>
+              </button>
+            }
+          }
+        </nav>
+
+        <div class="ws-user-card">
+          <div class="ws-user-card__info">
+            <span class="ws-user-card__avatar" aria-hidden="true">{{ activeUserInitials }}</span>
+            <div>
+              <div class="ws-user-card__name">{{ activeUserName }}</div>
+              <div class="ws-user-card__role">{{ userRole }}</div>
+            </div>
+          </div>
+
+          <button type="button" class="ws-user-card__signout" (click)="signOut()" aria-label="Sign out">
+            <ion-icon name="log-out-outline" aria-hidden="true" />
+          </button>
+        </div>
+      </div>
+    </ion-content>
+  </ion-menu>
+
+  <div class="ion-page ws-main" [id]="contentId">
+    <ion-header class="ws-header ion-no-border">
+      <ion-toolbar class="ws-toolbar">
+        <div class="ws-toolbar__inner">
+          <div class="ws-toolbar__left">
+            <ion-menu-button class="ws-menu-btn" [menu]="contentId + '-menu'" aria-label="Open navigation menu" />
+            <span class="ws-branch-title">{{ branchTitle }}</span>
+          </div>
+
+          <div class="ws-toolbar__right">
+            <ng-content select="[shellToolbarRight]" />
+            <span class="ws-status-pill">{{ statusText }}</span>
+          </div>
+        </div>
+      </ion-toolbar>
+    </ion-header>
+
+    <ion-content class="ws-content">
+      <ng-content />
+    </ion-content>
+  </div>
+</ion-split-pane>

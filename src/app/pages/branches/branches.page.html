@@ -1,0 +1,224 @@
+<app-workspace-shell
+  contentId="branches-main"
+  workspaceLabel="WAITZO CLINIC"
+  [branchTitle]="selectedBranch.name"
+  [navItems]="navItems"
+  [activeNavId]="activeNavId"
+  userInitials="AR"
+  userName="Alex R."
+  userRole="Business"
+  (navSelected)="selectNav($event)"
+>
+  <main class="ws-container lq-container">
+    <header class="lq-header-row">
+      <div>
+        <h1 class="ws-page-header__title">Branches</h1>
+        <p class="ws-page-header__subtitle">Manage your locations</p>
+      </div>
+
+      <ion-button type="button" class="lq-new-btn" (click)="openBranchModal()">
+        <ion-icon slot="start" name="add-outline" aria-hidden="true" />
+        Add branch
+      </ion-button>
+    </header>
+
+    <section class="qc-cards" aria-label="Branch locations">
+      @for (branch of branches; track branch.id) {
+      <article class="qc-card br-card">
+        <h2 class="qc-card__title br-card__title">{{ branch.name }}</h2>
+        <p class="br-card__location">{{ branch.location }}</p>
+
+        <span
+          class="qc-badge br-card__badge"
+          [class.qc-badge--open]="branch.status === 'Open'"
+          [class.br-badge--closed]="branch.status === 'Closed'"
+        >
+          {{ branch.status }}
+        </span>
+
+        <div class="qc-card__footer">
+          <span class="qc-card__waiting">{{ branch.hours }}</span>
+          <button
+            type="button"
+            class="lq-secondary-btn qc-manage-btn"
+            (click)="openBranchModal(branch)"
+            [attr.aria-label]="'Edit ' + branch.name"
+          >
+            Edit
+          </button>
+        </div>
+      </article>
+      }
+    </section>
+
+    <section class="br-bottom-grid">
+      <article class="ws-card" aria-label="Branch operating hours">
+        <h2 class="ws-card__title">{{ selectedBranch.name }} hours</h2>
+
+        <dl class="nt-history-list br-hours-list">
+          <div class="nt-history-row">
+            <dt>Monday &ndash; Friday</dt>
+            <dd>{{ selectedBranch.hours }}</dd>
+          </div>
+          <div class="nt-history-row">
+            <dt>Saturday</dt>
+            <dd>{{ selectedBranch.saturdayHours }}</dd>
+          </div>
+          <div class="nt-history-row">
+            <dt>Sunday</dt>
+            <dd>{{ selectedBranch.sundayHours }}</dd>
+          </div>
+          <div class="nt-history-row">
+            <dt>Timezone</dt>
+            <dd>{{ selectedBranch.timezone }}</dd>
+          </div>
+        </dl>
+      </article>
+
+      <article class="ws-card br-holidays-card" aria-label="Holiday exceptions">
+        <header>
+          <h2 class="ws-card__title">Holiday exceptions</h2>
+          <p class="ws-card__subtitle">Override the regular working hours.</p>
+        </header>
+
+        <dl class="nt-history-list br-hours-list">
+          @for (holiday of holidays; track holiday.id) {
+          <div class="nt-history-row">
+            <dt>{{ holiday.date }}</dt>
+            <dd>{{ holiday.hours }}</dd>
+          </div>
+          }
+        </dl>
+
+        <button type="button" class="lq-secondary-btn br-add-holiday-btn" (click)="openHolidayModal()">
+          + Add holiday
+        </button>
+      </article>
+    </section>
+  </main>
+</app-workspace-shell>
+
+<ion-modal [isOpen]="activeModal !== null" (didDismiss)="closeModal()">
+  <ng-template>
+    <ion-header>
+      <ion-toolbar>
+        <ion-title>
+          @if (activeModal === 'holiday') { Add holiday exception } @else if (editingBranchId) { Edit branch } @else {
+          Add branch }
+        </ion-title>
+        <ion-buttons slot="end">
+          <ion-button (click)="closeModal()" aria-label="Close dialog">
+            <ion-icon slot="icon-only" name="close-outline" />
+          </ion-button>
+        </ion-buttons>
+      </ion-toolbar>
+    </ion-header>
+
+    <ion-content class="ion-padding">
+      @if (activeModal === 'branch') {
+      <form class="waitzo-auth-form" [formGroup]="branchForm" (ngSubmit)="saveBranch()" novalidate>
+        <div class="waitzo-field">
+          <label class="waitzo-field__label" for="br-name">Branch name</label>
+          <div class="waitzo-input-box" [class.waitzo-input-box--invalid]="isInvalid('branch', 'name')">
+            <ion-input
+              id="br-name"
+              class="waitzo-input"
+              type="text"
+              placeholder="North branch"
+              formControlName="name"
+              aria-label="Branch name"
+            />
+          </div>
+          @if (fieldError('branch', 'name', 'Branch name')) {
+          <span class="waitzo-field__error" role="alert"> {{ fieldError('branch', 'name', 'Branch name') }} </span>
+          }
+        </div>
+
+        <div class="waitzo-field">
+          <label class="waitzo-field__label" for="br-location">Location</label>
+          <div class="waitzo-input-box" [class.waitzo-input-box--invalid]="isInvalid('branch', 'location')">
+            <ion-input
+              id="br-location"
+              class="waitzo-input"
+              type="text"
+              placeholder="Navrangpura, Ahmedabad"
+              formControlName="location"
+              aria-label="Location"
+            />
+          </div>
+          @if (fieldError('branch', 'location', 'Location')) {
+          <span class="waitzo-field__error" role="alert"> {{ fieldError('branch', 'location', 'Location') }} </span>
+          }
+        </div>
+
+        <div class="ws-form-row">
+          <div class="waitzo-field">
+            <label class="waitzo-field__label" for="br-hours">Working hours</label>
+            <div class="waitzo-input-box" [class.waitzo-input-box--invalid]="isInvalid('branch', 'hours')">
+              <ion-input
+                id="br-hours"
+                class="waitzo-input"
+                type="text"
+                placeholder="09:00 AM – 07:00 PM"
+                formControlName="hours"
+                aria-label="Working hours"
+              />
+            </div>
+            @if (fieldError('branch', 'hours', 'Working hours')) {
+            <span class="waitzo-field__error" role="alert"> {{ fieldError('branch', 'hours', 'Working hours') }} </span>
+            }
+          </div>
+
+          <div class="waitzo-field">
+            <label class="waitzo-field__label" for="br-status">Status</label>
+            <select id="br-status" class="lq-modal-select" formControlName="status">
+              <option value="Open">Open</option>
+              <option value="Closed">Closed</option>
+            </select>
+          </div>
+        </div>
+
+        <ion-button expand="block" type="submit" class="waitzo-primary-btn"> Save branch </ion-button>
+      </form>
+      } @else if (activeModal === 'holiday') {
+      <form class="waitzo-auth-form" [formGroup]="holidayForm" (ngSubmit)="saveHoliday()" novalidate>
+        <div class="waitzo-field">
+          <label class="waitzo-field__label" for="hl-date">Date</label>
+          <div class="waitzo-input-box" [class.waitzo-input-box--invalid]="isInvalid('holiday', 'date')">
+            <ion-input
+              id="hl-date"
+              class="waitzo-input"
+              type="text"
+              placeholder="26 Jan"
+              formControlName="date"
+              aria-label="Holiday date"
+            />
+          </div>
+          @if (fieldError('holiday', 'date', 'Date')) {
+          <span class="waitzo-field__error" role="alert"> {{ fieldError('holiday', 'date', 'Date') }} </span>
+          }
+        </div>
+
+        <div class="waitzo-field">
+          <label class="waitzo-field__label" for="hl-hours">Hours / Status</label>
+          <div class="waitzo-input-box" [class.waitzo-input-box--invalid]="isInvalid('holiday', 'hours')">
+            <ion-input
+              id="hl-hours"
+              class="waitzo-input"
+              type="text"
+              placeholder="Closed"
+              formControlName="hours"
+              aria-label="Holiday hours"
+            />
+          </div>
+          @if (fieldError('holiday', 'hours', 'Hours')) {
+          <span class="waitzo-field__error" role="alert"> {{ fieldError('holiday', 'hours', 'Hours') }} </span>
+          }
+        </div>
+
+        <ion-button expand="block" type="submit" class="waitzo-primary-btn"> Save holiday </ion-button>
+      </form>
+      }
+    </ion-content>
+  </ng-template>
+</ion-modal>

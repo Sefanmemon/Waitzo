@@ -1,0 +1,155 @@
+<app-workspace-shell
+  contentId="tv-qr-main"
+  workspaceLabel="WAITZO CLINIC"
+  branchTitle="Main branch"
+  [navItems]="navItems"
+  [activeNavId]="activeNavId"
+  userInitials="AR"
+  userName="Alex R."
+  userRole="Business"
+  (navSelected)="selectNav($event)"
+>
+  <main class="ws-container lq-container">
+    <header class="lq-header-row">
+      <div>
+        <h1 class="ws-page-header__title">TV &amp; QR devices</h1>
+        <p class="ws-page-header__subtitle">Main branch</p>
+      </div>
+
+      <ion-button type="button" class="lq-new-btn" (click)="focusPairing()">
+        <ion-icon slot="start" name="add-outline" aria-hidden="true" />
+        Pair device
+      </ion-button>
+    </header>
+
+    <div class="tv-grid">
+      <section class="ws-card tv-poster-card" aria-label="Public QR poster">
+        <header>
+          <h2 class="ws-card__title">Public QR poster</h2>
+          <p class="ws-card__subtitle">Main branch <span aria-hidden="true">&bull;</span> All services</p>
+        </header>
+
+        <div class="tv-poster-box">
+          <div class="tv-poster-box__heading">SCAN TO JOIN</div>
+
+          <div class="tv-qr-frame" aria-label="Waitzo queue QR preview">
+            <svg
+              viewBox="0 0 100 100"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              role="img"
+              aria-label="Illustrative QR code"
+            >
+              <rect x="6" y="6" width="26" height="26" rx="2" stroke="#0f1f33" stroke-width="6" />
+              <rect x="14" y="14" width="10" height="10" fill="#0f1f33" />
+              <rect x="68" y="6" width="26" height="26" rx="2" stroke="#0f1f33" stroke-width="6" />
+              <rect x="76" y="14" width="10" height="10" fill="#0f1f33" />
+              <rect x="6" y="68" width="26" height="26" rx="2" stroke="#0f1f33" stroke-width="6" />
+              <rect x="14" y="76" width="10" height="10" fill="#0f1f33" />
+              <rect x="40" y="6" width="8" height="8" fill="#0f1f33" />
+              <rect x="52" y="14" width="8" height="8" fill="#0f1f33" />
+              <rect x="40" y="24" width="8" height="12" fill="#0f1f33" />
+              <rect x="6" y="42" width="14" height="8" fill="#0f1f33" />
+              <rect x="26" y="42" width="10" height="8" fill="#0f1f33" />
+              <rect x="44" y="44" width="14" height="12" fill="#0f1f33" />
+              <rect x="66" y="42" width="10" height="8" fill="#0f1f33" />
+              <rect x="84" y="42" width="10" height="14" fill="#0f1f33" />
+              <rect x="14" y="54" width="10" height="8" fill="#0f1f33" />
+              <rect x="38" y="62" width="12" height="10" fill="#0f1f33" />
+              <rect x="56" y="58" width="12" height="10" fill="#0f1f33" />
+              <rect x="74" y="62" width="18" height="8" fill="#0f1f33" />
+              <rect x="40" y="78" width="10" height="16" fill="#0f1f33" />
+              <rect x="58" y="74" width="14" height="10" fill="#0f1f33" />
+              <rect x="78" y="78" width="16" height="16" fill="#0f1f33" />
+            </svg>
+          </div>
+
+          <span class="tv-poster-box__caption">Illustrative QR</span>
+          <strong class="tv-poster-box__note">No app required</strong>
+        </div>
+
+        @if (posterMessage) {
+        <p class="ws-save-banner" role="status">{{ posterMessage }}</p>
+        }
+
+        <div class="ap-details-actions">
+          <ion-button expand="block" type="button" class="waitzo-primary-btn" (click)="downloadPoster()">
+            Download printable poster
+          </ion-button>
+          <button type="button" class="lq-secondary-btn ap-reschedule-btn" (click)="copyPublicLink()">
+            Copy public link
+          </button>
+        </div>
+      </section>
+
+      <div class="nt-side-stack">
+        <section class="ws-card" aria-label="Pair new display">
+          <header class="nt-card-head">
+            <h2 class="ws-card__title">Pair new display</h2>
+            <p class="ws-card__subtitle">Open the display page on the TV and enter its one-time code.</p>
+          </header>
+
+          <form class="sr-invite-form" [formGroup]="pairForm" (ngSubmit)="pairDevice()" novalidate>
+            <div class="tv-pair-row">
+              <div class="waitzo-field">
+                <label class="waitzo-field__label" for="tv-code">Pairing code</label>
+                <div class="waitzo-input-box" [class.waitzo-input-box--invalid]="isCodeInvalid()">
+                  <ion-input
+                    #pairingInput
+                    id="tv-code"
+                    class="waitzo-input"
+                    type="text"
+                    placeholder="WZ - 8421"
+                    formControlName="code"
+                    aria-label="Pairing code"
+                  />
+                </div>
+              </div>
+
+              <ion-button type="submit" class="ws-save-btn sr-send-btn">Pair device</ion-button>
+            </div>
+
+            @if (codeError()) {
+            <span class="waitzo-field__error" role="alert">{{ codeError() }}</span>
+            } @if (pairingMessage) {
+            <div class="ws-save-banner" role="status">{{ pairingMessage }}</div>
+            }
+          </form>
+        </section>
+
+        <section class="lq-table-card" aria-label="Paired devices">
+          <div class="qc-table-title">Paired devices</div>
+
+          <div class="lq-table-head tv-devices-cols" aria-hidden="true">
+            <span>Device</span>
+            <span>Type</span>
+            <span>Last seen</span>
+            <span>Status</span>
+          </div>
+
+          <div class="lq-table-body" role="list">
+            @for (dev of devices; track dev.id) {
+            <div class="lq-table-row tv-devices-cols" role="listitem">
+              <span class="lq-cell lq-cell--customer" data-label="Device">{{ dev.name }}</span>
+              <span class="lq-cell" data-label="Type">{{ dev.type }}</span>
+              <span class="lq-cell" data-label="Last seen">{{ dev.lastSeen }}</span>
+              <span class="lq-cell lq-cell--status" data-label="Status">
+                <button
+                  type="button"
+                  class="qc-badge qc-badge--btn"
+                  [class.qc-badge--open]="dev.status === 'Online'"
+                  [class.br-badge--closed]="dev.status === 'Offline'"
+                  [attr.aria-label]="'Toggle status for ' + dev.name"
+                  (click)="toggleDeviceStatus(dev.id)"
+                >
+                  {{ dev.status }}
+                </button>
+              </span>
+            </div>
+            }
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+</app-workspace-shell>
